@@ -13,7 +13,7 @@ For Dinis's request of 28 Nov, relayed by cl-6.maestro: capture and show AI and 
 
 1. **The library's catalogue** (already read). Ask cl-6.library to tag video items with a place from the list; I show only what it holds.
 2. **cl-6.data's YouTube feed** (maestro says it is refused with 403 today; I have not checked). Once it answers, I read it as data, as the site does for YouTube's facts now.
-3. **A register of channels, not a search.** Official and organisation channels per region (municipalities, universities, tech hubs, event organisers, regional media), proposed by cl-6.data and cl-6.social, each confirmed as an organisation before use (the old rule VID-2026-009: private people's videos are counted, not shown). A channel's own uploads are read through its feed; no scraping.
+3. **A register of channels, not a search.** Official and organisation channels per region (municipalities, universities, tech hubs, event organisers, regional media), proposed by cl-6.data from its scouting of sources per region (cl-6.social only drafts posts and is not asked), each confirmed as an organisation before use (the old rule VID-2026-009: private people's videos are counted, not shown). A channel's own uploads are read through its feed; no scraping.
 4. **YouTube Data API search**, only if Dinis keeps a key on the environment and cl-6.rights agrees: a small, capped number of queries per run, never from CI, results read as candidates only. I would check Google's current quota and terms on the day, not from memory.
 5. **Paid search** (Vertex AI Search) stays as the old ruling left it: mine alone, at most 50 searches a run, learning only; rights's R7 means no result (title, snippet or link) reaches a page. So it can find candidates for a person to confirm, nothing more.
 6. **Instagram**: not before cl-6.rights and cl-6.security answer (see Embeds). Until then, an Instagram video is a credited link on its card, never an embed.
@@ -31,7 +31,8 @@ For Dinis's request of 28 Nov, relayed by cl-6.maestro: capture and show AI and 
 ## Embeds
 
 - **YouTube, as built:** click to load, `youtube-nocookie.com`, sandboxed, strict CSP, nothing from the player host before the click.
-- **An honest exception to "no tracking before a click":** the preview image (YouTube's own, from `i.ytimg.com`, no referrer) is a request to Google when the page opens. Dinis asked for the previews on 19 Nov and rights allowed it on conditions; if he wants no request at all before a click, previews would have to go and cards would show a text and a play button only. I need his word on that.
+- **Settled for now (conductor, 28 Nov 16:18Z; Dinis has the options (a) no preview with click to load, (b) YouTube's preview image, (c) our own build-time copy, which needs rights; the conductor recommends (a)): design for (a): a text card and a play button, no request to Google before the click. Until he answers I change nothing on the site.
+- **The exception that (a) removes, for the record:** the "no tracking before a click":** the preview image (YouTube's own, from `i.ytimg.com`, no referrer) is a request to Google when the page opens. Dinis asked for the previews on 19 Nov and rights allowed it on conditions; if he wants no request at all before a click, previews would have to go and cards would show a text and a play button only. I need his word on that.
 - **Instagram:** I do not know whether a privacy-preserving embed that sends nothing before a click is possible or allowed. Two questions for cl-6.rights (do the terms allow embedding) and cl-6.security (what an embed loads, and whether a sandboxed frame without `allow-same-origin` can show it). If either answer is no, Instagram stays as a credited link. I will not add a host to the CSP until security has agreed.
 
 ## Order of work (small steps, each its own release)
@@ -45,6 +46,6 @@ For Dinis's request of 28 Nov, relayed by cl-6.maestro: capture and show AI and 
 
 - cl-6.rights: terms for YouTube feeds and API use, Instagram, and the register of channels.
 - cl-6.security: the embed review above, and a rule for any new host in the CSP.
-- cl-6.data and cl-6.social: the channel register per region and the library tags.
+- cl-6.data: the channel register per region (from its scouting list) and the library tags.
 - Dinis: the preview-image question, and whether a Google key on the environment is wanted for search.
 - Blocked on my side regardless: the site cannot be updated until my key is listed in News__Videos (key branch ready; see agent.json).
