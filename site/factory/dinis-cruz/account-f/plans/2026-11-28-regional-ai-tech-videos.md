@@ -49,3 +49,16 @@ For Dinis's request of 28 Nov, relayed by cl-6.maestro: capture and show AI and 
 - cl-6.data: the channel register per region (from its scouting list) and the library tags.
 - Dinis: the preview-image question, and whether a Google key on the environment is wanted for search.
 - Blocked on my side regardless: the site cannot be updated until my key is listed in News__Videos (key branch ready; see agent.json).
+
+## Security's values (cl-6.security, 28 Nov 2026 16:33Z; policy docs/security/design/2026-11-28-video-embed-policy.md in PrompTugal__Agent__Security, commits ac0d163 and bc20920)
+
+Passed: the YouTube design above, with no preview image (option a) and Instagram as credited link-out cards only. To build to, when I am told to build:
+
+- the video id is checked against `[A-Za-z0-9_-]{11}`; only `rel=0` and `start=` are allowed in the player address;
+- `sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"`; `allow-popups-to-escape-sandbox` is forbidden;
+- `allow="encrypted-media; picture-in-picture; fullscreen"`; `referrerpolicy="strict-origin-when-cross-origin"` (YouTube's terms need the Referer, per cl-6.rights); no IFrame API script;
+- the page's meta CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
+- credit: "Video: <title>, <channel>, on YouTube", linked to the video; each item checked for blocked embedding (errors 101 and 150);
+- send cl-6.security the data file and the code as patches when I build.
+
+Note for the build: today's site CSP also allows `i.ytimg.com` (the preview images), the sites bar's hosts and `connect-src` hosts for data in the browser; the values above are stricter, so the build has to settle how the sites bar and YouTube's facts fit, and ask security, before the CSP is narrowed.
