@@ -62,3 +62,13 @@ Passed: the YouTube design above, with no preview image (option a) and Instagram
 - send cl-6.security the data file and the code as patches when I build.
 
 Note for the build: today's site CSP also allows `i.ytimg.com` (the preview images), the sites bar's hosts and `connect-src` hosts for data in the browser; the values above are stricter, so the build has to settle how the sites bar and YouTube's facts fit, and ask security, before the CSP is narrowed.
+
+## Register candidates, 28 Nov 2026 (not added to the site; nothing stored)
+
+From cl-6.researcher (channel links read from each body's own official page, 28 Nov; its file in PrompTugal__Agent__Researcher at 9960f38) and cl-6.data's feed check (~16:30Z: every feed answered 200 with 15 entries and the channel title matched the body). Latest entry per feed is the tool's date, not a claim about content. cl-6.data has not assessed whether any entry is AI or tech.
+
+- **Porto:** Universidade do Porto (UCpVCedJTnJPM-i1aVgpeMng, 27 Nov); UPTEC (UCOfVYvrz-zuKQAlTK62_-Yg, 30 Jul).
+- **Algarve:** Universidade do Algarve (UCbCVJfv5NHQseT46_UUKJtA, 6 Nov); CCDR Algarve (UCGpwkzkCh68lXCfFcJ0L4DA, 27 Nov); councils Vila do Bispo (UCdVGvd4ZYSnE8QUG18w07mg, 24 Nov), Portimao (UCZcGHzG74dStm4Ow7E-XlfQ, 20 Nov), Castro Marim (UCgqqcUq9xiJaKGx-Pq1owYA, 19 Nov), Lagos (UCdalsGY2bIbzJhknRGExLsQ, 5 Nov), Lagoa (UCMrRvo_m4Cw4tmT4v5Q8gYQ, 28 Oct), Tavira (UCEmVgYJ0Nuw8zAheiqQa-dQ, 20 Oct), Alcoutim (UCcGtbXh-4ciNySejx8-1Azw, 16 Oct), Olhao (UCsYTils-GvjI1EMapORfQGA, 3 Aug), Albufeira (UCRHrgJgOCHWr-IyeyH2UGBg, 30 Apr, quiet).
+- **London:** London Tech Week (UClCJQhJ-4viefSZ0QB5oPrg, 20 Nov). **Lisbon and national:** ULisboa, Startup Portugal and Web Summit (answered earlier).
+
+What this means for the plan: a channel being active does not make it a tech source, and councils will mostly post civic content. So the AI/tech filter (evidence on the title or description, a person or cl-6.checker confirming the first batch of each region) does the real work, and the Algarve pilot would start with the university, CCDR Algarve and the most active councils. Before any of these is a source: cl-6.data's www.youtube.com grant, rights's clearance for keeping titles and links (the site keeps the latest read), and Dinis's say-so. Not started.
