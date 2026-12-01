@@ -1,0 +1,106 @@
+From 63ee5aa9a2ba2a1954bb723315090625e11c801d Mon Sep 17 00:00:00 2001
+From: "cl-6.videos@PrompTugal.dinis" <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 02:51:09 +0000
+Subject: [PATCH] cl-6.videos@PrompTugal.dinis: draft native video player
+ (plain video element), for security's review
+
+Agent: cl-6.videos@PrompTugal.dinis
+Claude-Session: https://claude.ai/code/session_016CrbJMuWrQhMqNFVLoX3dS
+---
+ scripts/native-player.mjs      | 36 ++++++++++++++++++++++++++++++++++
+ scripts/test-native-player.mjs | 30 ++++++++++++++++++++++++++++
+ src/site.css                   |  1 +
+ 3 files changed, 67 insertions(+)
+ create mode 100644 scripts/native-player.mjs
+ create mode 100644 scripts/test-native-player.mjs
+
+diff --git a/scripts/native-player.mjs b/scripts/native-player.mjs
+new file mode 100644
+index 0000000..5ecda58
+--- /dev/null
++++ b/scripts/native-player.mjs
+@@ -0,0 +1,36 @@
++// The native player: a plain HTML video element for a video we publish ourselves, served from this site.
++// No script, no third-party request, nothing downloaded before the reader presses play (preload="none").
++// Every address is a relative path on this site; anything else is refused. cl-6.videos@PrompTugal.dinis, 1 December 2026.
++// Code: Apache-2.0. A draft for cl-6.security's review: it is not wired into the build and no video file is committed.
++const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
++// A relative path inside this site: letters, digits, dot, dash, underscore and slashes; no scheme, no query, no "..", no leading slash.
++const PATH = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._\-/]{0,200}$/;
++const EXT = { video: { mp4: 'video/mp4', webm: 'video/webm' }, poster: ['jpg', 'jpeg', 'png', 'webp'], captions: ['vtt'] };
++const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
++const ext = (p) => (p.split('.').pop() || '').toLowerCase();
++function path(p, what) {
++  if (typeof p !== 'string' || !PATH.test(p)) throw new Error(`native-player: ${what} is not a relative path on this site`);
++  return p;
++}
++// item: { title, sources: [path...] (mp4, webm), poster: path, captions: [{ src: path, lang, label }], duration_seconds? }
++export function renderNativePlayer(item) {
++  if (!item || typeof item.title !== 'string' || !item.title.trim()) throw new Error('native-player: a title is required');
++  if (!Array.isArray(item.sources) || !item.sources.length) throw new Error('native-player: at least one source is required');
++  if (!Array.isArray(item.captions) || !item.captions.length) throw new Error('native-player: captions are required (WebVTT)');
++  const sources = item.sources.map((s) => {
++    path(s, 'a source'); const type = EXT.video[ext(s)];
++    if (!type) throw new Error('native-player: a source must be .mp4 or .webm');
++    return `<source src="/${esc(s)}" type="${type}">`;
++  });
++  const poster = path(item.poster, 'the poster');
++  if (!EXT.poster.includes(ext(poster))) throw new Error('native-player: the poster must be .jpg, .png or .webp');
++  const tracks = item.captions.map((c, i) => {
++    path(c && c.src, 'a captions file');
++    if (ext(c.src) !== 'vtt') throw new Error('native-player: captions must be .vtt');
++    if (!LANG.test(c.lang || '')) throw new Error('native-player: a captions language code is required');
++    return `<track kind="captions" src="/${esc(c.src)}" srclang="${esc(c.lang)}" label="${esc(c.label || c.lang)}"${i === 0 ? ' default' : ''}>`;
++  });
++  return `<div class="player native"><video controls preload="none" playsinline poster="/${esc(poster)}" aria-label="${esc(item.title)}">${sources.join('')}${tracks.join('')}<p class="small">Your browser cannot play this video. The captions file and transcript are linked on this page.</p></video></div>`;
++}
++// The page's CSP needs media-src 'self' for it (default-src is 'none'); nothing else changes.
++export const MEDIA_CSP = "media-src 'self'";
+diff --git a/scripts/test-native-player.mjs b/scripts/test-native-player.mjs
+new file mode 100644
+index 0000000..d97db00
+--- /dev/null
++++ b/scripts/test-native-player.mjs
+@@ -0,0 +1,30 @@
++// Tests for scripts/native-player.mjs: what it builds, and what it refuses.
++import { renderNativePlayer, MEDIA_CSP } from './native-player.mjs';
++let bad = 0;
++const ok = (name, c) => { if (!c) { bad++; console.error('FAIL', name); } };
++const base = { title: 'A past video', sources: ['videos/a/a.mp4', 'videos/a/a.webm'], poster: 'videos/a/poster.jpg', captions: [{ src: 'videos/a/a.en.vtt', lang: 'en', label: 'English' }] };
++const html = renderNativePlayer(base);
++ok('video element, controls, no preload', /<video controls preload="none"/.test(html));
++ok('poster is ours', html.includes('poster="/videos/a/poster.jpg"'));
++ok('both sources with types', html.includes('type="video/mp4"') && html.includes('type="video/webm"'));
++ok('captions track, first is default', /<track kind="captions" src="\/videos\/a\/a\.en\.vtt" srclang="en" label="English" default>/.test(html));
++ok('no script, no iframe, no external address', !/<script|<iframe|https?:|\/\//.test(html.replace('<!--', '')));
++ok('no autoplay', !/autoplay/.test(html));
++ok('media-src is self only', MEDIA_CSP === "media-src 'self'");
++ok('title is escaped', renderNativePlayer({ ...base, title: '<b>"x"' }).includes('aria-label="&lt;b&gt;&quot;x&quot;"'));
++const refuses = (name, item) => { try { renderNativePlayer(item); ok(name, false); } catch (e) { ok(name, /native-player:/.test(e.message)); } };
++refuses('an https source', { ...base, sources: ['https://example.com/a.mp4'] });
++refuses('a protocol-relative source', { ...base, sources: ['//example.com/a.mp4'] });
++refuses('a parent path', { ...base, sources: ['videos/../a.mp4'] });
++refuses('a leading slash', { ...base, sources: ['/videos/a.mp4'] });
++refuses('a query string', { ...base, sources: ['videos/a.mp4?x=1'] });
++refuses('a quote in a path', { ...base, poster: 'videos/a".jpg' });
++refuses('a wrong video type', { ...base, sources: ['videos/a.mov'] });
++refuses('a wrong poster type', { ...base, poster: 'videos/p.svg' });
++refuses('captions missing', { ...base, captions: [] });
++refuses('captions not vtt', { ...base, captions: [{ src: 'videos/a.srt', lang: 'en' }] });
++refuses('captions without a language', { ...base, captions: [{ src: 'videos/a.vtt' }] });
++refuses('no title', { ...base, title: ' ' });
++refuses('no sources', { ...base, sources: [] });
++if (bad) { console.error(`${bad} failed`); process.exit(1); }
++console.log('OK (native player: 8 builds, 12 refusals)');
+diff --git a/src/site.css b/src/site.css
+index 0f3c200..7e954eb 100644
+--- a/src/site.css
++++ b/src/site.css
+@@ -121,3 +121,4 @@ ul.pls li{break-inside:avoid;padding:.15rem 0}
+ h4{font-family:var(--serif);font-size:1.05rem;margin:1rem 0 .4rem}
+ h5.vid-title{font-size:1.02rem}
+ @media (max-width:40rem){ul.vids{grid-template-columns:1fr}.facts.big{grid-template-columns:5rem 1fr}}
++.player.native{background:#000}.player.native video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+-- 
+2.43.0
+
